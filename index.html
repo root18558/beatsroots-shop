@@ -139,6 +139,13 @@
          ตั้งค่าข้อมูลร้านค้า (ผู้ขายสามารถแก้ไขข้อมูลตรงนี้ได้ง่ายๆ)
          ===================================================================== -->
     <script>
+        // ตั้งค่าจาก Supabase Dashboard > Project Settings > API
+        // ใช้เฉพาะ Project URL และ anon/public key เท่านั้น ห้ามใส่ service_role key ในหน้าเว็บ
+        const SUPABASE_CONFIG = {
+            url: "https://ctyvxnqgryapapopoofv.supabase.co",
+            redirectUrl: "https://root18558.github.io/beatsroots-shop/",
+            anonKey: "sb_publishable_-WM0bBXhmX27w8nfyaFlnA_rd3MLMQm"
+        };
         const SHOP_CONFIG = {
             storeName: "BEATSROOTS SHOP",
             tagline: "ศูนย์รวมไอดีเกมคุณภาพ ปลอดภัย 100% เครดิตแน่น",
@@ -738,7 +745,7 @@
             </div>
             <div class="p-5 space-y-4">
                 <div class="rounded-xl border border-violet-400/25 bg-violet-500/10 p-3 text-sm text-violet-100">
-                    สมัครสมาชิกเพื่อรับคูปองต้อนรับ 10% และแชร์ลิงก์แนะนำเพื่อน รับคูปอง 10% เมื่อเพื่อนสั่งซื้อสำเร็จ
+                    สมัครสมาชิกด้วยอีเมล Google หรือ Facebook เพื่อรับคูปองต้อนรับ 10% และแชร์ลิงก์แนะนำเพื่อน รับคูปอง 10% เมื่อเพื่อนสั่งซื้อสำเร็จ
                     <div class="text-[11px] text-violet-200/70 mt-1">คูปองมีอายุ 30 วัน ใช้ได้ครั้งเดียว ตามเงื่อนไขร้าน</div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -746,16 +753,26 @@
                     <button id="member-tab-register" onclick="setMemberTab('register')" class="rounded-lg border border-slate-700 bg-navy-950 py-2 text-sm font-bold text-slate-300">สมัครสมาชิก</button>
                 </div>
                 <div id="member-auth-panel" class="space-y-3">
-                    <label class="block text-xs text-slate-300">อีเมลหรือเบอร์โทรศัพท์</label>
-                    <input id="member-identity" type="text" autocomplete="username" placeholder="name@example.com หรือ 08xxxxxxxx" class="w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-3 text-sm text-white outline-none focus:border-violet-400">
-                    <label class="block text-xs text-slate-300">รหัสผ่าน</label>
-                    <input id="member-password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" class="w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-3 text-sm text-white outline-none focus:border-violet-400">
+                    <label class="block text-xs text-slate-300" for="member-identity">อีเมล</label>
+                    <input id="member-identity" type="email" autocomplete="email" placeholder="name@example.com" class="w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-3 text-sm text-white outline-none focus:border-violet-400">
+                    <label class="block text-xs text-slate-300" for="member-password">รหัสผ่าน</label>
+                    <input id="member-password" type="password" minlength="6" autocomplete="current-password" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-3 text-sm text-white outline-none focus:border-violet-400">
                     <div id="member-referral-wrap" class="hidden">
-                        <label class="block text-xs text-slate-300">รหัสผู้แนะนำ (ถ้ามี)</label>
+                        <label class="block text-xs text-slate-300" for="member-referral">รหัสผู้แนะนำ (ถ้ามี)</label>
                         <input id="member-referral" type="text" placeholder="BR-XXXXXXXX" class="w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-3 text-sm text-white">
                     </div>
-                    <button onclick="submitMemberAuth()" class="w-full rounded-xl bg-gradient-to-r from-violet-500 to-indigo-600 py-3 text-sm font-extrabold text-white">ดำเนินการ</button>
-                    <p id="member-auth-message" class="text-xs text-slate-400 text-center">ระบบสมาชิกกำลังเตรียมเชื่อมต่อบริการยืนยันตัวตน กรุณาตั้งค่า Backend ก่อนเปิดรับสมัครจริง</p>
+                    <button id="member-submit-btn" onclick="submitMemberAuth()" class="w-full rounded-xl bg-gradient-to-r from-violet-500 to-indigo-600 py-3 text-sm font-extrabold text-white">ดำเนินการ</button>
+                    <div class="relative flex items-center gap-3 py-1"><div class="h-px flex-1 bg-slate-700"></div><span class="text-[11px] text-slate-500">หรือเข้าสู่ระบบด้วย</span><div class="h-px flex-1 bg-slate-700"></div></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="signInWithProvider('google')" class="rounded-xl border border-slate-600 bg-white py-2.5 text-sm font-bold text-slate-900 hover:bg-slate-100"><i class="fa-brands fa-google mr-2"></i>Google</button>
+                        <button type="button" onclick="signInWithProvider('facebook')" class="rounded-xl border border-blue-500/50 bg-[#1877F2] py-2.5 text-sm font-bold text-white hover:bg-blue-600"><i class="fa-brands fa-facebook-f mr-2"></i>Facebook</button>
+                    </div>
+                    <p id="member-auth-message" role="status" aria-live="polite" class="text-xs text-slate-400 text-center">สมัครหรือเข้าสู่ระบบด้วยอีเมล หรือเลือก Google / Facebook</p>
+                </div>
+                <div id="member-profile-panel" class="hidden rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4 space-y-3">
+                    <div class="text-sm font-bold text-emerald-200"><i class="fa-solid fa-circle-check mr-1"></i>เข้าสู่ระบบแล้ว</div>
+                    <div id="member-profile-email" class="break-all text-sm text-white"></div>
+                    <button type="button" onclick="signOutMember()" class="w-full rounded-xl border border-rose-400/40 bg-rose-500/10 py-2.5 text-sm font-bold text-rose-200">ออกจากระบบ</button>
                 </div>
                 <div class="rounded-xl border border-slate-700 bg-navy-950 p-3 space-y-2">
                     <div class="font-bold text-sm text-white">สิทธิประโยชน์สมาชิก</div>
@@ -975,6 +992,7 @@
     <!-- =====================================================================
          JAVASCRIPT LOGIC: FULL A_TOTAL_UPDATED DATASET, FILTERING, CART & IMPORT
          ===================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         // รายชื่อตัวละครและคำสำคัญสำหรับแยกตัวละครอัตโนมัติจากรายการ A_total_updated.txt
         const KNOWN_CHARACTERS = [
@@ -1967,8 +1985,29 @@
         }
 
         // คัดลอกข้อความออเดอร์ (รองรับ iframe ด้วย document.execCommand)
-        // Member UI scaffold. Live registration/login requires Supabase project configuration.
+        // Supabase Authentication: Email + Google + Facebook
         let memberAuthTab = 'login';
+        let supabaseClient = null;
+        let memberAuthInitialized = false;
+
+        function getSupabaseClient() {
+            if (supabaseClient) return supabaseClient;
+            const cfg = SUPABASE_CONFIG;
+            if (!window.supabase || !cfg.url || !cfg.anonKey ||
+                cfg.url.includes('YOUR-PROJECT-REF') || cfg.anonKey.includes('YOUR_SUPABASE')) return null;
+            supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+                auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+            });
+            return supabaseClient;
+        }
+
+        function setMemberMessage(text, type = 'info') {
+            const el = document.getElementById('member-auth-message');
+            if (!el) return;
+            el.textContent = text;
+            el.className = 'text-xs text-center ' + (type === 'error' ? 'text-rose-300' : type === 'success' ? 'text-emerald-300' : 'text-slate-400');
+        }
+
         function openMemberModal() {
             const modal = document.getElementById('member-modal');
             modal.classList.remove('hidden'); modal.classList.add('flex');
@@ -1977,6 +2016,7 @@
                 document.getElementById('member-referral').value = ref;
                 sessionStorage.setItem('beatsroots_pending_referral', ref);
             }
+            refreshMemberSession();
         }
         function closeMemberModal() {
             const modal = document.getElementById('member-modal');
@@ -1992,22 +2032,126 @@
                 : 'rounded-lg border border-slate-700 bg-navy-950 py-2 text-sm font-bold text-slate-300';
             document.getElementById('member-referral-wrap').classList.toggle('hidden', tab !== 'register');
             document.getElementById('member-auth-message').textContent = tab === 'register'
-                ? 'สมัครได้ด้วยอีเมลหรือเบอร์โทรศัพท์ (ต้องเปิดใช้งาน Email/Phone OTP ในระบบ Backend)'
-                : 'เข้าสู่ระบบด้วยอีเมลหรือเบอร์โทรศัพท์';
+                ? 'กรอกอีเมลและรหัสผ่านอย่างน้อย 6 ตัวอักษร ระบบจะส่งอีเมลยืนยัน'
+                : 'เข้าสู่ระบบด้วยอีเมลและรหัสผ่าน';
             document.getElementById('member-password').autocomplete = tab === 'register' ? 'new-password' : 'current-password';
+            document.getElementById('member-submit-btn').textContent = tab === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
         }
-        function submitMemberAuth() {
-            const identity = document.getElementById('member-identity').value.trim();
-            const password = document.getElementById('member-password').value;
-            const message = document.getElementById('member-auth-message');
-            if (!identity || !password) {
-                message.textContent = 'กรุณากรอกอีเมลหรือเบอร์โทรศัพท์ และรหัสผ่าน';
-                message.className = 'text-xs text-amber-300 text-center';
+
+        async function submitMemberAuth() {
+            const client = getSupabaseClient();
+            if (!client) {
+                setMemberMessage('ยังไม่ได้ตั้งค่า Supabase URL และ anon/public key ในไฟล์เว็บไซต์', 'error');
                 return;
             }
-            message.textContent = 'หน้าสมาชิกถูกเตรียมไว้แล้ว แต่ยังไม่เปิดรับสมัครจริงจนกว่าจะเชื่อมต่อ Backend และตั้งค่าการยืนยันตัวตน เพื่อป้องกันข้อมูลสมาชิกและคูปองปลอม';
-            message.className = 'text-xs text-amber-300 text-center';
+            const email = document.getElementById('member-identity').value.trim();
+            const password = document.getElementById('member-password').value;
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                setMemberMessage('กรุณากรอกอีเมลให้ถูกต้อง', 'error'); return;
+            }
+            if (!password || password.length < 6) {
+                setMemberMessage('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร', 'error'); return;
+            }
+            const btn = document.getElementById('member-submit-btn');
+            btn.disabled = true; btn.textContent = 'กำลังดำเนินการ...';
+            try {
+                let result;
+                if (memberAuthTab === 'register') {
+                    const referral = document.getElementById('member-referral').value.trim() ||
+                        sessionStorage.getItem('beatsroots_pending_referral') || '';
+                    result = await client.auth.signUp({
+                        email, password,
+                        options: {
+                            emailRedirectTo: SUPABASE_CONFIG.redirectUrl,
+                            data: { referral_code: referral || null, shop: 'BEATSROOTS SHOP' }
+                        }
+                    });
+                    if (!result.error) {
+                        setMemberMessage(result.data.session
+                            ? 'สมัครสมาชิกสำเร็จและเข้าสู่ระบบแล้ว'
+                            : 'สมัครสำเร็จ กรุณาเปิดอีเมลเพื่อกดยืนยันบัญชีก่อนเข้าสู่ระบบ', 'success');
+                        if (result.data.session) await refreshMemberSession();
+                    }
+                } else {
+                    result = await client.auth.signInWithPassword({ email, password });
+                    if (!result.error) {
+                        setMemberMessage('เข้าสู่ระบบสำเร็จ', 'success');
+                        await refreshMemberSession();
+                    }
+                }
+                if (result.error) throw result.error;
+            } catch (err) {
+                setMemberMessage(memberAuthErrorText(err), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = memberAuthTab === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+            }
         }
+
+        async function signInWithProvider(provider) {
+            const client = getSupabaseClient();
+            if (!client) {
+                setMemberMessage('ยังไม่ได้ตั้งค่า Supabase URL และ anon/public key ในไฟล์เว็บไซต์', 'error');
+                return;
+            }
+            try {
+                const { error } = await client.auth.signInWithOAuth({
+                    provider,
+                    options: { redirectTo: SUPABASE_CONFIG.redirectUrl }
+                });
+                if (error) throw error;
+            } catch (err) {
+                setMemberMessage(memberAuthErrorText(err), 'error');
+            }
+        }
+
+        async function refreshMemberSession() {
+            const client = getSupabaseClient();
+            if (!client) return;
+            const { data, error } = await client.auth.getSession();
+            if (error) { setMemberMessage(memberAuthErrorText(error), 'error'); return; }
+            renderMemberSession(data.session);
+            if (!memberAuthInitialized) {
+                client.auth.onAuthStateChange((_event, session) => renderMemberSession(session));
+                memberAuthInitialized = true;
+            }
+        }
+
+        function renderMemberSession(session) {
+            const loggedIn = !!session?.user;
+            document.getElementById('member-auth-panel').classList.toggle('hidden', loggedIn);
+            document.getElementById('member-profile-panel').classList.toggle('hidden', !loggedIn);
+            document.getElementById('member-tab-login').classList.toggle('hidden', loggedIn);
+            document.getElementById('member-tab-register').classList.toggle('hidden', loggedIn);
+            document.getElementById('member-profile-email').textContent = session?.user?.email || 'เข้าสู่ระบบด้วยบัญชีผู้ให้บริการ';
+            const label = document.querySelector('button[onclick="openMemberModal()"] span');
+            if (label) label.textContent = loggedIn ? 'บัญชีสมาชิก' : 'สมาชิก';
+        }
+
+        async function signOutMember() {
+            const client = getSupabaseClient();
+            if (!client) return;
+            const { error } = await client.auth.signOut();
+            if (error) { setMemberMessage(memberAuthErrorText(error), 'error'); return; }
+            renderMemberSession(null);
+            setMemberTab('login');
+            setMemberMessage('ออกจากระบบแล้ว', 'success');
+        }
+
+        function memberAuthErrorText(err) {
+            const msg = String(err?.message || err || '');
+            if (/Invalid login credentials/i.test(msg)) return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+            if (/User already registered/i.test(msg)) return 'อีเมลนี้สมัครสมาชิกไว้แล้ว กรุณาเข้าสู่ระบบ';
+            if (/Email not confirmed/i.test(msg)) return 'กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ';
+            if (/provider is not enabled|Unsupported provider/i.test(msg)) return 'ยังไม่ได้เปิดใช้งานผู้ให้บริการนี้ใน Supabase Authentication';
+            if (/redirect|callback/i.test(msg)) return 'URL สำหรับ Redirect ยังไม่ได้ตั้งค่าถูกต้องใน Supabase';
+            return 'ดำเนินการไม่สำเร็จ: ' + msg;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const client = getSupabaseClient();
+            if (client) refreshMemberSession();
+        });
 
         function copyPaymentText(value) {
             if (navigator.clipboard && window.isSecureContext) {
